@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Monkey Trader: ATH Run</title>
+<meta name="description" content="ATH Run is a small arcade game from Monkey Trader. Climb the chart, stack sats and dodge the red candles.">
+<meta property="og:title" content="Monkey Trader: ATH Run">
+<meta property="og:description" content="Climb the chart, stack sats, dodge the red candles.">
+<meta property="og:image" content="https://monkey-trader.c3smonkey.com/img/og.jpg">
+<link rel="icon" href="../img/logo.jpg">
+<style>
+  :root{--bg:#07050f;--purple:#b44fd6;--cyan:#7fd8e8;--yellow:#ffc933;--ink:#f3f0fa;--mute:#8d86a6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Arial,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #top{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;padding:8px 12px 6px}
+  #top a{color:var(--ink);text-decoration:none}
+  #top b{font-weight:900;letter-spacing:.06em;font-size:14px}
+  #top b span{color:var(--purple)}
+  #top em{font-style:normal;color:var(--cyan);font-weight:800;letter-spacing:.3em;font-size:10px;margin-left:8px}
+  #mute{background:none;border:1px solid #3a2f55;color:var(--mute);border-radius:8px;font:800 11px "Helvetica Neue",Arial,system-ui,sans-serif;padding:6px 10px;letter-spacing:.08em}
+  #game{display:block;border-radius:10px;box-shadow:0 0 0 1px #2a2142,0 0 40px rgba(180,79,214,.18);touch-action:none}
+  #pad{width:100%;max-width:520px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px 14px;gap:10px}
+  #pad .grp{display:flex;gap:10px;align-items:center}
+  #pad .col{flex-direction:column;gap:8px}
+  #pad button{touch-action:none;border:1.5px solid #3a2f55;background:#120d22;color:var(--ink);font:900 20px "Helvetica Neue",Arial,system-ui,sans-serif;border-radius:14px;width:62px;height:62px;display:grid;place-items:center;padding:0}
+  #pad .col button{width:58px;height:38px;font-size:15px;border-color:var(--purple);color:var(--purple)}
+  #pad button.jump{width:84px;height:84px;border-radius:50%;border-color:var(--yellow);color:var(--yellow);font-size:14px;letter-spacing:.1em;box-shadow:0 0 18px rgba(255,194,31,.25)}
+  #pad button.on{background:#231a3f;transform:scale(.96)}
+  #foot{font-size:10px;color:#5d5674;padding-bottom:6px;text-align:center}
+  @media (max-height:560px){#foot{display:none}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div><a href="../" aria-label="Back to Monkey Trader">&larr; <b>MONKEY <span>TRADER</span></b></a><em>ATH RUN</em></div>
+  <button id="mute" type="button" aria-pressed="false">SOUND ON</button>
+</div>
+<canvas id="game" width="360" height="600" aria-label="ATH Run game. Climb the chart, collect Bitcoin, dodge the red candles."></canvas>
+<div id="pad">
+  <div class="grp">
+    <button type="button" data-k="left" aria-label="Left">◀</button>
+    <button type="button" data-k="right" aria-label="Right">▶</button>
+  </div>
+  <div class="grp col">
+    <button type="button" data-k="up" aria-label="Climb up">▲</button>
+    <button type="button" data-k="down" aria-label="Climb down">▼</button>
+  </div>
+  <button type="button" class="jump" data-k="jump" aria-label="Jump">JUMP</button>
+</div>
+<div id="foot">Just a game. Not financial advice. · Keys: arrows or WASD, space to jump</div>
+
+<script>
+(() => {
+  const W = 360, H = 600;
+  const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+  const padEl = document.getElementById('pad'), topEl = document.getElementById('top'), footEl = document.getElementById('foot');
+  const C = { bg:'#07050f', purple:'#b44fd6', cyan:'#7fd8e8', yellow:'#ffc933', ink:'#f3f0fa', red:'#ff3b5c', green:'#2ee6a6' };
+  const FONT = '"Helvetica Neue", Arial, system-ui, sans-serif';
+  let rs = 1;
+
+  function fit() {
+    const avail = window.innerHeight - padEl.offsetHeight - topEl.offsetHeight - footEl.offsetHeight - 6;
+    const s = Math.max(0.3, Math.min(window.innerWidth / W, avail / H, 1.6));
+    cv.style.width = Math.floor(W * s) + 'px';
+    cv.style.height = Math.floor(H * s) + 'px';
+    rs = Math.min(4, s * (window.devicePixelRatio || 1));
+    cv.width = Math.round(W * rs);
+    cv.height = Math.round(H * rs);
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+
+  // ---------- level layout ----------
+  // dir = direction a candle rolls on this platform (towards the gap)
+  const plats = [
+    { y: 560, x0: 0,  x1: 360, dir: 1 },
+    { y: 470, x0: 60, x1: 360, dir: -1 },
+    { y: 380, x0: 0,  x1: 300, dir: 1 },
+    { y: 290, x0: 60, x1: 360, dir: -1 },
+    { y: 200, x0: 0,  x1: 300, dir: 1 },
+    { y: 110, x0: 60, x1: 360, dir: -1 }
+  ];
+  const TOP = plats.length - 1;
+  // ladder from platform i up to platform i+1
+  const ladders = [
+    { x: 270, i: 0 }, { x: 100, i: 1 }, { x: 220, i: 1 },
+    { x: 250, i: 2 }, { x: 90, i: 3 }, { x: 180, i: 3 }, { x: 230, i: 4 }
+  ];
+  const BEAR_X = 326;
+
+  // decorative background chart
+  const bgCandles = [];
+  (function () {
+    let v = 520;
+    for (let i = 0; i < 26; i++) {
+      const o = v, c = v - (Math.random() * 46 - 14);
+      const hi = Math.min(o, c) - Math.random() * 14, lo = Math.max(o, c) + Math.random() * 14;
+      bgCandles.push({ x: 8 + i * 13.6, o, c, hi, lo });
+      v = Math.max(70, c);
+    }
+  })();
+
+  // ---------- state ----------
+  const P = { x: 150, y: 560, vy: 0, plat: 0, air: false, climb: null, face: 1, walk: 0, shield: 0 };
+  let hazards = [], coins = [], banana = null, pops = [];
+  let score = 0, hi = 0, lives = 3, lvl = 1;
+  let state = 'title', timer = 0, spawnT = 1.6, bearArm = 0, t = 0, guard = 0;
+  try { hi = parseInt(localStorage.getItem('mt_athrun_hi') || '0', 10) || 0; } catch (e) {}
+
+  const keys = { left: false, right: false, up: false, down: false };
+  let jumpQ = false;
+
+  function resetPlayer() {
+    P.x = 150; P.y = plats[0].y; P.vy = 0; P.plat = 0; P.air = false; P.climb = null; P.face = 1; P.shield = 0;
+  }
+  function buildLevel() {
+    coins = [];
+    for (let i = 0; i < TOP; i++) {
+      const p = plats[i], n = 4, span = p.x1 - p.x0 - 70;
+      for (let j = 0; j < n; j++) {
+        coins.push({ x: p.x0 + 35 + j * span / (n - 1), y: p.y - 13 - ((i + j) % 2 ? 26 : 0), ph: Math.random() * 6 });
+      }
+    }
+    const bp = plats[1 + Math.floor(Math.random() * 4)];
+    banana = { x: bp.x0 + 50 + Math.random() * (bp.x1 - bp.x0 - 100), y: bp.y - 40 };
+    hazards = []; pops = [];
+    spawnT = 1.4;
+    resetPlayer();
+  }
+  function newGame() { score = 0; lives = 3; lvl = 1; buildLevel(); state = 'play'; }
+  function saveHi() {
+    if (score > hi) { hi = score; try { localStorage.setItem('mt_athrun_hi', String(hi)); } catch (e) {} }
+  }
+  function pop(x, y, txt, col) { pops.push({ x, y, txt, col: col || C.yellow, life: 0.9 }); }
+  function add(n, x, y, col) { score += n; pop(x, y, '+' + n, col); }
+
+  // ---------- sound ----------
+  let ac = null, muted = false;
+  function beep(f, d, type, vol, slide) {
+    if (muted) return;
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'square'; o.frequency.setValueAtTime(f, ac.currentTime);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, ac.currentTime + d);
+      g.gain.setValueAtTime(vol || 0.05, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d);
+      o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+    } catch (e) {}
+  }
+  const muteBtn = document.getElementById('mute');
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? 'SOUND OFF' : 'SOUND ON';
+    muteBtn.setAttribute('aria-pressed', String(muted));
+  });
+
+  // ---------- input ----------
+  function press(k) {
+    if (state === 'title' || (state === 'over' && guard <= 0)) { newGame(); beep(520, 0.12, 'square', 0.05, 880); return; }
+    if (k === 'jump') jumpQ = true; else if (k in keys) keys[k] = true;
+  }
+  function release(k) { if (k in keys) keys[k] = false; }
+  const KEYMAP = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right',
+    ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ' ': 'jump', Enter: 'jump' };
+  window.addEventListener('keydown', e => {
+    const k = KEYMAP[e.key]; if (!k) return;
+    e.preventDefault(); if (!e.repeat) press(k);
+  });
+  window.addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k) release(k); });
+  padEl.querySelectorAll('button').forEach(b => {
+    const k = b.dataset.k;
+    const down = e => { e.preventDefault(); b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} press(k); };
+    const up = e => { e.preventDefault(); b.classList.remove('on'); release(k); };
+    b.addEventListener('pointerdown', down);
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointercancel', up);
+    b.addEventListener('lostpointercapture', up);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); press('jump'); });
+  window.addEventListener('blur', () => { keys.left = keys.right = keys.up = keys.down = false; });
+
+  // ---------- update ----------
+  function onPlatX(p, x) { return x >= p.x0 - 4 && x <= p.x1 + 4; }
+
+  function updatePlayer(dt) {
+    if (P.shield > 0) P.shield -= dt;
+    if (P.climb) {
+      const L = P.climb, topY = plats[L.i + 1].y, botY = plats[L.i].y;
+      const d = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+      P.y += d * 88 * dt;
+      if (d) P.walk += dt * 10;
+      if (P.y <= topY) { P.y = topY; P.plat = L.i + 1; P.climb = null; }
+      else if (P.y >= botY) { P.y = botY; P.plat = L.i; P.climb = null; }
+      jumpQ = false;
+      return;
+    }
+    const d = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    if (d) { P.face = d; P.walk += dt * 12; }
+    P.x = Math.max(9, Math.min(W - 9, P.x + d * 116 * dt));
+    if (!P.air) {
+      if (keys.up || keys.down) {
+        for (const L of ladders) {
+          if (Math.abs(P.x - L.x) > 12) continue;
+          if ((keys.up && L.i === P.plat) || (keys.down && L.i + 1 === P.plat)) {
+            P.climb = L; P.x = L.x; P.vy = 0; jumpQ = false; return;
+          }
+        }
+      }
+      if (jumpQ) { P.vy = -300; P.air = true; beep(330, 0.12, 'square', 0.04, 620); }
+      else if (!onPlatX(plats[P.plat], P.x)) { P.air = true; P.vy = 0; }
+    } else {
+      const prev = P.y;
+      P.vy += 900 * dt; P.y += P.vy * dt;
+      if (P.vy > 0) {
+        for (let i = plats.length - 1; i >= 0; i--) {
+          const p = plats[i];
+          if (prev <= p.y && P.y >= p.y && onPlatX(p, P.x)) { P.y = p.y; P.plat = i; P.air = false; P.vy = 0; break; }
+        }
+      }
+      if (P.y > H + 40) { P.y = plats[0].y; P.plat = 0; P.air = false; P.vy = 0; }
+    }
+    jumpQ = false;
+  }
+
+  function updateHazards(dt) {
+    const sp = Math.min(155, 66 + lvl * 12);
+    spawnT -= dt;
+    bearArm = Math.max(0, bearArm - dt);
+    if (spawnT < 0.35 && bearArm <= 0) bearArm = 0.5;
+    if (spawnT <= 0) {
+      hazards.push({ x: BEAR_X - 26, y: plats[TOP].y, dir: -1, st: 'roll', plat: TOP, vy: 0, L: null, rot: 0, scored: false });
+      spawnT = Math.max(1.0, 2.7 - lvl * 0.22) * (0.75 + Math.random() * 0.6);
+      beep(140, 0.08, 'sawtooth', 0.03);
+    }
+    for (const h of hazards) {
+      if (h.st === 'roll') {
+        const px = h.x;
+        h.x += h.dir * sp * dt; h.rot += h.dir * dt * 7;
+        const p = plats[h.plat];
+        for (const L of ladders) {
+          if (L.i + 1 === h.plat && (px - L.x) * (h.x - L.x) <= 0 && Math.random() < 0.22) { h.st = 'ladder'; h.L = L; h.x = L.x; break; }
+        }
+        if (h.st === 'roll') {
+          if (h.plat === 0) { if (h.x > W + 20 || h.x < -20) h.dead = true; }
+          else if (h.x < p.x0 - 7 || h.x > p.x1 + 7) { h.st = 'fall'; h.vy = 0; }
+        }
+      } else if (h.st === 'fall') {
+        const prev = h.y;
+        h.vy += 900 * dt; h.y += h.vy * dt; h.rot += h.dir * dt * 9;
+        for (let i = h.plat - 1; i >= 0; i--) {
+          const p = plats[i];
+          if (prev <= p.y && h.y >= p.y && h.x >= p.x0 - 8 && h.x <= p.x1 + 8) { h.y = p.y; h.plat = i; h.dir = p.dir; h.st = 'roll'; break; }
+        }
+        if (h.y > H + 40) h.dead = true;
+      } else {
+        h.y += 74 * dt; h.rot = 0;
+        const by = plats[h.L.i].y;
+        if (h.y >= by) { h.y = by; h.plat = h.L.i; h.dir = plats[h.plat].dir; h.st = 'roll'; }
+      }
+      // player interaction
+      const dx = Math.abs(h.x - P.x);
+      if (dx < 12 && P.y > h.y - 19 && P.y - 22 < h.y) {
+        if (P.shield > 0) { h.dead = true; add(200, h.x, h.y - 20, C.green); beep(700, 0.1, 'square', 0.05, 1200); }
+        else { die(); return; }
+      } else if (P.air && !h.scored && h.st === 'roll' && dx < 9 && P.y < h.y - 18 && h.y - P.y < 70) {
+        h.scored = true; add(100, P.x, P.y - 30, C.cyan); beep(880, 0.08, 'triangle', 0.05);
+      }
+    }
+    hazards = hazards.filter(h => !h.dead);
+  }
+
+  function die() {
+    lives--; state = 'dying'; timer = 1.3; saveHi();
+    keys.left = keys.right = keys.up = keys.down = false;
+    beep(300, 0.5, 'sawtooth', 0.06, 60);
+  }
+
+  function update(dt) {
+    t += dt;
+    if (guard > 0) guard -= dt;
+    for (const p of pops) { p.life -= dt; p.y -= 28 * dt; }
+    pops = pops.filter(p => p.life > 0);
+    if (state === 'play') {
+      updatePlayer(dt);
+      updateHazards(dt);
+      if (state !== 'play') return;
+      const cx = P.x, cy = P.y - 12;
+      for (const c of coins) {
+        if (!c.got && Math.abs(c.x - cx) < 14 && Math.abs(c.y - cy) < 17) { c.got = true; add(50, c.x, c.y - 8); beep(988, 0.07, 'square', 0.04, 1319); }
+      }
+      if (banana && Math.abs(banana.x - cx) < 15 && Math.abs(banana.y - cy) < 18) {
+        banana = null; P.shield = 6; pop(cx, cy - 20, 'DIAMOND HANDS', C.green); beep(523, 0.25, 'triangle', 0.06, 1568);
+      }
+      if (P.plat === TOP && !P.air && !P.climb) {
+        state = 'win'; timer = 1.8; hazards = [];
+        const bonus = 1000 + coins.filter(c => c.got).length * 10;
+        add(bonus, P.x, P.y - 34, C.yellow); saveHi();
+        beep(523, 0.12, 'square', 0.05); setTimeout(() => beep(659, 0.12, 'square', 0.05), 120); setTimeout(() => beep(784, 0.25, 'square', 0.05), 240);
+      }
+    } else if (state === 'dying') {
+      timer -= dt;
+      if (timer <= 0) {
+        if (lives <= 0) { state = 'over'; guard = 0.6; saveHi(); }
+        else { hazards = []; spawnT = 1.4; resetPlayer(); state = 'play'; }
+      }
+    } else if (state === 'win') {
+      timer -= dt;
+      if (timer <= 0) { lvl++; buildLevel(); state = 'play'; }
+    }
+  }
+
+  // ---------- drawing ----------
+  function text(s, x, y, size, col, align, weight) {
+    ctx.font = (weight || 800) + ' ' + size + 'px ' + FONT;
+    ctx.textAlign = align || 'left'; ctx.fillStyle = col; ctx.fillText(s, x, y);
+  }
+  function glow(col, b) { ctx.shadowColor = col; ctx.shadowBlur = b; }
+  function noGlow() { ctx.shadowBlur = 0; }
+
+  function drawBg() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#120a26'); g.addColorStop(0.55, '#090614'); g.addColorStop(1, '#05040b');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.035)';
+    for (let y = 65; y < H; y += 45) ctx.fillRect(0, y, W, 1);
+    for (let x = 30; x < W; x += 60) ctx.fillRect(x, 44, 1, H);
+    ctx.globalAlpha = 0.13;
+    for (const c of bgCandles) {
+      ctx.fillStyle = c.c < c.o ? C.green : C.red;
+      ctx.fillRect(c.x + 3.5, c.hi, 1, c.lo - c.hi);
+      ctx.fillRect(c.x, Math.min(c.o, c.c), 8, Math.max(2, Math.abs(c.c - c.o)));
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawLevel() {
+    // ladders
+    for (const L of ladders) {
+      const y0 = plats[L.i + 1].y, y1 = plats[L.i].y;
+      ctx.fillStyle = C.purple;
+      ctx.fillRect(L.x - 8, y0, 2, y1 - y0); ctx.fillRect(L.x + 6, y0, 2, y1 - y0);
+      ctx.fillStyle = 'rgba(180,79,214,.7)';
+      for (let y = y0 + 10; y < y1 - 2; y += 11) ctx.fillRect(L.x - 8, y, 16, 2);
+    }
+    // platforms
+    for (let i = 0; i < plats.length; i++) {
+      const p = plats[i];
+      glow(C.cyan, 10); ctx.fillStyle = C.cyan; ctx.fillRect(p.x0, p.y, p.x1 - p.x0, 3); noGlow();
+      ctx.fillStyle = 'rgba(95,216,232,.14)'; ctx.fillRect(p.x0, p.y + 3, p.x1 - p.x0, 7);
+      ctx.fillStyle = 'rgba(95,216,232,.45)';
+      for (let x = p.x0 + 6; x < p.x1; x += 18) ctx.fillRect(x, p.y + 3, 1, 4);
+    }
+    // ATH flag on the top platform
+    const ty = plats[TOP].y;
+    ctx.fillStyle = C.yellow; ctx.fillRect(84, ty - 44, 2, 44);
+    glow(C.yellow, 12); ctx.beginPath(); ctx.moveTo(86, ty - 44); ctx.lineTo(118, ty - 36); ctx.lineTo(86, ty - 28); ctx.closePath(); ctx.fill(); noGlow();
+    text('ATH', 90, ty - 32.5, 9, '#1a1030', 'left', 900);
+  }
+
+  function drawCoin(c) {
+    const y = c.y + Math.sin(t * 4 + c.ph) * 2;
+    glow(C.yellow, 8); ctx.fillStyle = C.yellow; ctx.beginPath(); ctx.arc(c.x, y, 7, 0, 6.3); ctx.fill(); noGlow();
+    ctx.strokeStyle = '#c98500'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(c.x, y, 5, 0, 6.3); ctx.stroke();
+    text('₿', c.x, y + 3.6, 10, '#3a2500', 'center', 900);
+  }
+  function drawBanana(b) {
+    const y = b.y + Math.sin(t * 3) * 3;
+    ctx.save(); ctx.translate(b.x, y); glow(C.green, 14);
+    ctx.strokeStyle = '#ffe14a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(0, -6, 10, 0.5, 2.6); ctx.stroke();
+    noGlow(); ctx.strokeStyle = '#6b4a00'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -6, 10, 0.42, 0.56); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHazard(h) {
+    ctx.save(); ctx.translate(h.x, h.y - 10); ctx.rotate(h.rot);
+    glow(C.red, 10); ctx.fillStyle = C.red;
+    ctx.fillRect(-0.75, -12, 1.5, 24);
+    ctx.fillRect(-5, -8, 10, 16);
+    noGlow(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-5, -8, 3, 16);
+    ctx.restore();
+  }
+
+  function drawBear() {
+    const x = BEAR_X, y = plats[TOP].y, up = bearArm > 0 ? -8 : 0;
+    ctx.fillStyle = '#4a0d1c';
+    ctx.fillRect(x - 15, y - 28, 30, 28);            // body
+    ctx.fillRect(x - 21, y - 24 + up, 7, 14);        // arms
+    ctx.fillRect(x + 14, y - 24, 7, 14);
+    ctx.fillStyle = '#651226';
+    ctx.fillRect(x - 12, y - 46, 24, 20);            // head
+    ctx.fillRect(x - 14, y - 50, 7, 7); ctx.fillRect(x + 7, y - 50, 7, 7); // ears
+    ctx.fillStyle = '#c48a8a'; ctx.fillRect(x - 6, y - 36, 12, 8);          // muzzle
+    ctx.fillStyle = '#1a0308'; ctx.fillRect(x - 2, y - 35, 4, 3);
+    glow(C.red, 8); ctx.fillStyle = C.red;
+    ctx.fillRect(x - 8, y - 42, 4, 3); ctx.fillRect(x + 4, y - 42, 4, 3); noGlow();
+    text('BEAR', x, y - 54, 8, 'rgba(255,59,92,.8)', 'center', 900);
+  }
+
+  function drawMonkey() {
+    const x = Math.round(P.x), y = Math.round(P.y), f = P.face;
+    const moving = keys.left || keys.right;
+    const step = (P.climb || (moving && !P.air)) ? Math.sin(P.walk) : 0;
+    ctx.save();
+    if (state === 'dying') {
+      const k = 1.3 - timer;
+      ctx.translate(x, y - 12 - Math.sin(Math.min(k, 1) * Math.PI) * 26 + Math.max(0, k - 0.6) * 60);
+      ctx.rotate(k * 9); ctx.translate(-x, -(y - 12));
+      if (Math.floor(k * 14) % 2) ctx.globalAlpha = 0.5;
+    }
+    if (P.shield > 0 && (P.shield > 1.5 || Math.floor(P.shield * 10) % 2)) {
+      glow(C.green, 14); ctx.strokeStyle = C.green; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y - 13, 18, 0, 6.3); ctx.stroke(); noGlow();
+    }
+    // legs
+    ctx.fillStyle = '#17102b';
+    ctx.fillRect(x - 6, y - 6 + (step > 0 ? -2 : 0), 5, 6);
+    ctx.fillRect(x + 1, y - 6 + (step < 0 ? -2 : 0), 5, 6);
+    // hoodie
+    ctx.fillStyle = '#2b1b52'; ctx.fillRect(x - 7, y - 16, 14, 11);
+    ctx.fillStyle = C.purple; ctx.fillRect(x - 7, y - 7, 14, 1.5);
+    // arms
+    ctx.fillStyle = '#3a2470';
+    if (P.climb) { ctx.fillRect(x - 10, y - 22 + (step > 0 ? -3 : 0), 3, 9); ctx.fillRect(x + 7, y - 22 + (step < 0 ? -3 : 0), 3, 9); }
+    else if (P.air) { ctx.fillRect(x - 10, y - 21, 3, 8); ctx.fillRect(x + 7, y - 21, 3, 8); }
+    else { ctx.fillRect(x - 9, y - 15 + step, 3, 8); ctx.fillRect(x + 6, y - 15 - step, 3, 8); }
+    // head and fur
+    ctx.fillStyle = '#2f2a4d'; ctx.fillRect(x - 7, y - 27, 14, 12);
+    ctx.fillStyle = '#3d7bff';
+    ctx.fillRect(x - 5, y - 30, 3, 3); ctx.fillRect(x - 1, y - 31, 3, 4); ctx.fillRect(x + 3, y - 30, 3, 3);
+    ctx.fillStyle = '#8a5a4a'; ctx.fillRect(x - 9, y - 24, 2, 4); ctx.fillRect(x + 7, y - 24, 2, 4);
+    if (!P.climb) {
+      ctx.fillStyle = '#b9826a'; ctx.fillRect(x - 4 + f, y - 24, 8, 9);
+      ctx.fillStyle = '#7a4a3c'; ctx.fillRect(x - 2 + f * 2, y - 18, 4, 1.5);
+      const g = ctx.createLinearGradient(x - 6, 0, x + 6, 0);
+      g.addColorStop(0, C.cyan); g.addColorStop(1, '#ff4fd8');
+      glow(C.cyan, 6); ctx.fillStyle = g; ctx.fillRect(x - 6 + f, y - 24, 12, 4); noGlow();
+      ctx.fillStyle = '#0a0616'; ctx.fillRect(x - 0.5 + f, y - 24, 1, 4);
+    }
+    ctx.restore();
+  }
+
+  function drawHud() {
+    ctx.fillStyle = 'rgba(7,5,15,.78)'; ctx.fillRect(0, 0, W, 40);
+    ctx.fillStyle = 'rgba(180,79,214,.5)'; ctx.fillRect(0, 40, W, 1);
+    text('SATS', 12, 15, 8, '#8d86a6', 'left', 800);
+    text(String(score).padStart(6, '0'), 12, 32, 16, C.yellow, 'left', 900);
+    text('BEST', W / 2, 15, 8, '#8d86a6', 'center', 800);
+    text(String(hi).padStart(6, '0'), W / 2, 32, 16, C.ink, 'center', 900);
+    text('LVL ' + lvl, W - 12, 15, 8, C.cyan, 'right', 900);
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i < lives ? C.purple : '#2a2142';
+      const hx = W - 20 - i * 16;
+      ctx.beginPath(); ctx.arc(hx - 3, 26, 3.6, 0, 6.3); ctx.arc(hx + 3, 26, 3.6, 0, 6.3); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hx - 6.4, 27.5); ctx.lineTo(hx, 35); ctx.lineTo(hx + 6.4, 27.5); ctx.closePath(); ctx.fill();
+    }
+    if (P.shield > 0 && state === 'play') {
+      ctx.fillStyle = C.green; ctx.fillRect(0, 41, W * (P.shield / 6), 2);
+    }
+  }
+
+  function overlay(title, col, lines) {
+    ctx.fillStyle = 'rgba(7,5,15,.8)'; ctx.fillRect(0, 41, W, H - 41);
+    glow(col, 18); text(title, W / 2, 250, 34, col, 'center', 900); noGlow();
+    let y = 286;
+    for (const [s, c, size] of lines) { text(s, W / 2, y, size || 12, c || C.ink, 'center', 800); y += (size || 12) + 12; }
+  }
+
+  function draw() {
+    ctx.setTransform(rs, 0, 0, rs, 0, 0);
+    ctx.textBaseline = 'alphabetic';
+    drawBg(); drawLevel();
+    for (const c of coins) if (!c.got) drawCoin(c);
+    if (banana) drawBanana(banana);
+    drawBear();
+    for (const h of hazards) drawHazard(h);
+    if (state !== 'title' && state !== 'over') drawMonkey();
+    for (const p of pops) { ctx.globalAlpha = Math.min(1, p.life * 2); text(p.txt, p.x, p.y, 11, p.col, 'center', 900); ctx.globalAlpha = 1; }
+    drawHud();
+    if (state === 'title') {
+      overlay('ATH RUN', C.purple, [
+        ['Climb the chart to the all-time high.', C.ink, 13],
+        ['Collect Bitcoin. Jump the red candles.', C.ink, 13],
+        ['Grab the banana for diamond hands.', C.green, 12],
+        ['', C.ink, 4],
+        [Math.floor(t * 2) % 2 ? 'TAP TO START' : ' ', C.yellow, 16]
+      ]);
+    } else if (state === 'over') {
+      overlay('LIQUIDATED', C.red, [
+        ['You stacked ' + score + ' sats', C.yellow, 15],
+        [score >= hi && score > 0 ? 'New personal best' : 'Best: ' + hi, C.cyan, 12],
+        ['', C.ink, 4],
+        [Math.floor(t * 2) % 2 ? 'TAP TO RETRY' : ' ', C.ink, 16]
+      ]);
+    } else if (state === 'win') {
+      glow(C.yellow, 16); text('NEW ATH!', W / 2, 300, 34, C.yellow, 'center', 900); noGlow();
+      text('Level ' + (lvl + 1) + ' incoming', W / 2, 326, 12, C.ink, 'center', 800);
+    }
+  }
+
+  // ---------- loop ----------
+  let last = 0;
+  function frame(now) {
+    const dt = Math.min(0.033, (now - last) / 1000 || 0);
+    last = now;
+    update(dt); draw();
+    requestAnimationFrame(frame);
+  }
+  buildLevel();
+  fit();
+    requestAnimationFrame(frame);
+
+  // test hook (harmless in production)
+  window.__athrun = { P, plats, ladders, keys, get state() { return state; }, get score() { return score; }, press, release };
+})();
+</script>
+</body>
+</html>

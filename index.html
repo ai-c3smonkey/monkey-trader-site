@@ -56,6 +56,10 @@ footer a{color:var(--cyan)}
 .yt img,.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .yt button{position:absolute;inset:0;width:100%;border:0;background:rgba(7,7,12,.35);cursor:pointer;color:#fff;font-size:18px;font-weight:800}
 .yt button i{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:var(--violet);font-style:normal;font-size:30px;box-shadow:0 0 40px rgba(180,79,214,.6)}
+.game{display:flex;gap:22px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,201,51,.3);border-radius:16px;padding:18px;background:rgba(20,16,30,.7)}
+.game img{width:150px;height:auto;border-radius:10px;border:1px solid rgba(180,79,214,.35);display:block}
+.game p{margin:0;color:var(--muted);line-height:1.5;max-width:520px}
+.game .btn{margin-top:16px}
 .keys{position:fixed;right:14px;bottom:14px;z-index:5;background:rgba(20,16,30,.92);border:1px solid rgba(127,216,232,.35);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted);display:none}
 .keys.on{display:block}
 kbd{background:#1a1626;border:1px solid #3a3350;border-radius:4px;padding:1px 6px;color:var(--cyan);font-family:ui-monospace,Menlo,monospace}
@@ -91,6 +95,17 @@ kbd{background:#1a1626;border:1px solid #3a3350;border-radius:4px;padding:1px 6p
     <label>Vol <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume"></label>
   </div>
   <audio id="aud" src="audio/zero-to-c.mp3" preload="none" loop></audio>
+</section>
+<section class="sec reveal">
+  <h2>ATH <span>Run</span></h2>
+  <p class="sub">A small arcade game while you wait for launch.</p>
+  <div class="game">
+    <a href="game/"><img src="img/ath-run.jpg" alt="ATH Run: a neon platform game with ladders, Bitcoin and red candles" loading="lazy" width="360" height="600"></a>
+    <div>
+      <p>Climb the chart to the all-time high. Stack sats, jump the red candles and grab the banana for diamond hands. Works with keys or touch.</p>
+      <a class="btn" href="game/">Play ATH Run</a>
+    </div>
+  </div>
 </section>
 <section class="sec reveal">
   <h2>The <span>trailer</span></h2>
