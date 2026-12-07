@@ -64,6 +64,13 @@ footer a{color:var(--cyan)}
 .keys.on{display:block}
 kbd{background:#1a1626;border:1px solid #3a3350;border-radius:4px;padding:1px 6px;color:var(--cyan);font-family:ui-monospace,Menlo,monospace}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+.wait{max-width:980px;margin:0 auto;padding:56px 20px 0;scroll-margin-top:20px}
+.wait .box{border:1px solid rgba(180,79,214,.45);border-radius:20px;padding:clamp(24px,5vw,44px);background:radial-gradient(ellipse at 50% 0,rgba(180,79,214,.22),rgba(20,16,30,.75) 70%);box-shadow:0 0 60px rgba(180,79,214,.18);text-align:center}
+.wait h2{margin:0 0 8px;font-size:clamp(28px,5vw,42px);font-weight:900}.wait h2 span{color:var(--violet)}
+.wait .sub{color:var(--muted);margin:0 auto 22px;max-width:520px;line-height:1.5}
+.wait .btn{margin:0;border:0;cursor:pointer;font-family:inherit;font-size:22px;padding:18px 44px;box-shadow:0 0 34px rgba(180,79,214,.45)}.wait .btn:disabled{opacity:.65;cursor:default}
+.wait .msg{min-height:1.5em;margin:16px 0 0;font-weight:800;color:var(--gold)}
+.wait .note{margin:10px auto 0;max-width:520px;color:var(--muted);font-size:13px;line-height:1.5}.wait .note a{color:var(--cyan)}
 </style>
 </head>
 <body>
@@ -73,8 +80,18 @@ kbd{background:#1a1626;border:1px solid #3a3350;border-radius:4px;padding:1px 6p
   <div class="tag">READ THE FLOW.</div>
   <div class="soon">COMING SOON</div>
   <p class="lead">A chart app for traders who read order flow: liquidation heatmaps, funding, open interest, CVD and an AI agent that reads your chart.</p>
-  <a class="btn" href="https://www.youtube.com/@monkeytraderapp">Follow the launch on YouTube</a>
+  <a class="btn" href="#interest">I want this</a>
+  <div style="margin-top:14px"><a style="color:var(--cyan)" href="https://www.youtube.com/@monkeytraderapp">Follow the launch on YouTube</a></div>
 </div></header>
+<section class="wait" id="interest">
+  <div class="box">
+    <h2>Count me <span>in</span></h2>
+    <p class="sub">Monkey Trader runs in your browser soon. Want it? One click tells us. No email, no sign-up.</p>
+    <button class="btn" type="button" id="inbtn">&#128018; I'm in</button>
+    <p class="msg" id="inmsg" role="status"></p>
+    <p class="note">Your click is counted anonymously with Google Forms. We ask for no personal details. Follow the launch on <a href="https://www.youtube.com/@monkeytraderapp">YouTube</a>.</p>
+  </div>
+</section>
 <section class="feat">
   <div class="card"><b>Banana Radar</b><p>Liquidation heatmap and levels, estimated from open interest.</p></div>
   <div class="card"><b>Jungle Flow</b><p>Funding, open interest, CVD and liquidations on one time axis.</p></div>
@@ -206,6 +223,16 @@ document.getElementById('ytbtn').addEventListener('click',function(){
 });
 // vim keys
 var keys=document.getElementById('keys');
+// interest: ein anonymer Klick, gezählt in Google Forms; einmal je Browser
+var IN={action:'https://docs.google.com/forms/d/e/1FAIpQLSeMh-h-YcpVrfB2KpfMY4_z_z3Vb7WqQvVvj7GXDESOvECrhg/formResponse',field:'entry.56931788'};
+var inbtn=document.getElementById('inbtn'),inmsg=document.getElementById('inmsg');
+function inDone(){inbtn.disabled=true;inmsg.textContent='You are in. Welcome to the jungle.'}
+try{if(localStorage.getItem('mt_in'))inDone()}catch(e){}
+inbtn.addEventListener('click',function(){
+  var body=new URLSearchParams();body.append(IN.field,'in');
+  inbtn.disabled=true;inmsg.textContent='Sending\u2026';
+  fetch(IN.action,{method:'POST',mode:'no-cors',body:body}).then(function(){try{localStorage.setItem('mt_in','1')}catch(e){}inDone()},function(){inbtn.disabled=false;inmsg.textContent='That did not work. Please try again.'});
+});
 addEventListener('keydown',function(e){
   if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key==='j')scrollBy({top:200,behavior:'smooth'});
