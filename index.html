@@ -4,244 +4,142 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monkey Trader: Read the flow. Coming soon.</title>
-<meta name="description" content="Monkey Trader is a chart app for traders who read order flow: liquidation heatmaps, funding, open interest, CVD, SK sequences and an AI agent that reads your chart. Coming soon.">
+<meta name="description" content="Monkey Trader is a chart app for traders who read order flow: liquidation heatmaps, funding, open interest, CVD and an AI agent that reads your chart. Coming soon.">
 <meta property="og:title" content="Monkey Trader: Read the flow. Coming soon.">
 <meta property="og:description" content="A chart app for traders who read order flow. Coming soon.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://monkey-trader.c3smonkey.com/">
-<meta property="og:image" content="https://monkey-trader.c3smonkey.com/img/og.jpg">
+<meta property="og:image" content="https://monkey-trader.c3smonkey.com/img/og-v2.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="img/logo.jpg">
-<style>
-:root{--bg:#07070c;--text:#f4f4fa;--muted:#9aa0b8;--violet:#b44fd6;--cyan:#7fd8e8;--gold:#ffc933}
-@media (prefers-color-scheme: light){:root{--bg:#07070c;--text:#f4f4fa}}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Helvetica Neue",Arial,system-ui,sans-serif}
-.hero{position:relative;min-height:100svh;display:flex;align-items:center;justify-content:center;text-align:center;padding:48px 20px;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:url(img/banner.jpg) 28% calc(50% + var(--py,0px))/cover;filter:brightness(.45) saturate(1.15)}
-.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(7,7,12,.25),rgba(7,7,12,.92) 75%)}
-.in{position:relative;z-index:1;max-width:760px}
-.logo{width:min(240px,52vw);aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 0 60px rgba(180,79,214,.55);margin:0 auto 28px;display:block}
-h1{margin:0;font-weight:900;font-size:clamp(44px,9vw,96px);line-height:1;letter-spacing:-1px;text-shadow:0 0 40px rgba(180,79,214,.6)}
-h1 span{color:var(--violet)}
-.tag{margin:18px 0 8px;font-weight:800;letter-spacing:6px;color:var(--cyan);font-size:clamp(14px,2.6vw,20px)}
-.soon{display:inline-block;margin:22px 0 10px;padding:12px 28px;border:2px solid var(--gold);border-radius:999px;color:var(--gold);font-weight:900;font-size:clamp(18px,3.4vw,26px);letter-spacing:3px;box-shadow:0 0 28px rgba(255,201,51,.35)}
-.lead{color:var(--muted);font-size:clamp(16px,2.4vw,20px);line-height:1.5;margin:18px auto 0;max-width:620px}
-.btn{display:inline-block;margin-top:30px;padding:14px 28px;border-radius:12px;background:var(--violet);color:#fff;text-decoration:none;font-weight:800;font-size:18px}
-.btn:hover{filter:brightness(1.12)}
-.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:980px;margin:0 auto;padding:56px 20px}
-.card{border:1px solid rgba(180,79,214,.35);border-radius:16px;padding:22px;background:rgba(20,16,30,.7)}
-.card b{display:block;color:var(--cyan);font-size:18px;margin-bottom:8px}
-.card p{margin:0;color:var(--muted);line-height:1.5;font-size:15px}
-footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 48px;line-height:1.6}
-footer a{color:var(--cyan)}
-
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
-.reveal.on{opacity:1;transform:none}
-.sec{max-width:980px;margin:0 auto;padding:0 20px 56px}
-.sec h2{font-size:clamp(26px,4.5vw,38px);margin:0 0 6px;font-weight:900}
-.sec h2 span{color:var(--violet)}
-.sec .sub{color:var(--muted);margin:0 0 18px;line-height:1.5}
-.radar{position:relative;border:1px solid rgba(180,79,214,.35);border-radius:16px;overflow:hidden;background:#0a0a14}
-.radar canvas{display:block;width:100%;height:clamp(240px,46vw,420px);cursor:crosshair}
-.radar .hint{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--muted);pointer-events:none}
-.radar .read{position:absolute;right:14px;top:10px;font-size:13px;color:var(--cyan);font-variant-numeric:tabular-nums;pointer-events:none}
-.player{display:flex;align-items:center;gap:16px;border:1px solid rgba(127,216,232,.3);border-radius:16px;padding:16px;background:rgba(20,16,30,.7);flex-wrap:wrap}
-.play{width:56px;height:56px;border-radius:50%;border:0;background:var(--violet);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 0 24px rgba(180,79,214,.5)}
-.play:focus-visible,.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
-.player canvas{flex:1;min-width:160px;height:56px}
-.player label{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:8px}
-.player .t{color:var(--text);font-weight:800}
-.yt{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid rgba(180,79,214,.35);background:#000}
-.yt img,.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
-.yt button{position:absolute;inset:0;width:100%;border:0;background:rgba(7,7,12,.35);cursor:pointer;color:#fff;font-size:18px;font-weight:800}
-.yt button i{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:var(--violet);font-style:normal;font-size:30px;box-shadow:0 0 40px rgba(180,79,214,.6)}
-.game{display:flex;gap:22px;align-items:center;flex-wrap:wrap;border:1px solid rgba(255,201,51,.3);border-radius:16px;padding:18px;background:rgba(20,16,30,.7)}
-.game img{width:150px;height:auto;border-radius:10px;border:1px solid rgba(180,79,214,.35);display:block}
-.game p{margin:0;color:var(--muted);line-height:1.5;max-width:520px}
-.game .btn{margin-top:16px}
-.keys{position:fixed;right:14px;bottom:14px;z-index:5;background:rgba(20,16,30,.92);border:1px solid rgba(127,216,232,.35);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--muted);display:none}
-.keys.on{display:block}
-kbd{background:#1a1626;border:1px solid #3a3350;border-radius:4px;padding:1px 6px;color:var(--cyan);font-family:ui-monospace,Menlo,monospace}
-@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
-.wait{max-width:980px;margin:0 auto;padding:56px 20px 0;scroll-margin-top:20px}
-.wait .box{border:1px solid rgba(180,79,214,.45);border-radius:20px;padding:clamp(24px,5vw,44px);background:radial-gradient(ellipse at 50% 0,rgba(180,79,214,.22),rgba(20,16,30,.75) 70%);box-shadow:0 0 60px rgba(180,79,214,.18);text-align:center}
-.wait h2{margin:0 0 8px;font-size:clamp(28px,5vw,42px);font-weight:900}.wait h2 span{color:var(--violet)}
-.wait .sub{color:var(--muted);margin:0 auto 22px;max-width:520px;line-height:1.5}
-.wait .btn{margin:0;border:0;cursor:pointer;font-family:inherit;font-size:22px;padding:18px 44px;box-shadow:0 0 34px rgba(180,79,214,.45)}.wait .btn:disabled{opacity:.65;cursor:default}
-.wait .msg{min-height:1.5em;margin:16px 0 0;font-weight:800;color:var(--gold)}
-.wait .note{margin:10px auto 0;max-width:520px;color:var(--muted);font-size:13px;line-height:1.5}.wait .note a{color:var(--cyan)}
-</style>
+<meta name="theme-color" content="#0a0907">
+<link rel="icon" href="img/mark.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero"><div class="in">
-  <img class="logo" src="img/logo.jpg" alt="Monkey Trader">
-  <h1>MONKEY <span>TRADER</span></h1>
-  <div class="tag">READ THE FLOW.</div>
-  <div class="soon">COMING SOON</div>
-  <p class="lead">A chart app for traders who read order flow: liquidation heatmaps, funding, open interest, CVD and an AI agent that reads your chart.</p>
-  <a class="btn" href="#interest">I want this</a>
-  <div style="margin-top:14px"><a style="color:var(--cyan)" href="https://www.youtube.com/@monkeytraderapp">Follow the launch on YouTube</a></div>
-</div></header>
-<section class="wait" id="interest">
-  <div class="box">
-    <h2>Count me <span>in</span></h2>
-    <p class="sub">Monkey Trader runs in your browser soon. Want it? One click tells us. No email, no sign-up.</p>
-    <button class="btn" type="button" id="inbtn">&#128018; I'm in</button>
-    <p class="msg" id="inmsg" role="status"></p>
-    <p class="note">Your click is counted anonymously with Google Forms. We ask for no personal details. Follow the launch on <a href="https://www.youtube.com/@monkeytraderapp">YouTube</a>.</p>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main">
+  <a class="brand" href="#top"><img src="img/mark.png" alt="" width="40" height="40">Monkey Trader</a>
+  <div class="links"><a href="#radar">Radar</a><a href="#flow">Flow</a><a href="#agent">Agent</a><a href="#keys">Keys</a><a href="#trailer">Trailer</a></div>
+  <a class="btn small" href="#interest">I want this</a>
+</nav>
+
+<header class="hero" id="top">
+  <div class="zero" data-speed=".16"><img src="img/zero.jpg" alt="Zero, the Monkey Trader: a chimpanzee with violet fur, sunglasses and a black hoodie" width="930" height="945" fetchpriority="high"></div>
+  <canvas id="strip" aria-hidden="true"></canvas>
+  <div class="words">
+    <h1>Monkey Trader</h1>
+    <p class="tag">Read the flow</p>
+    <p class="lead">A chart app for traders who read order flow: liquidation heatmaps, funding, open interest, CVD, and an AI agent that reads your chart.</p>
+    <div class="row"><a class="btn" href="#interest">I want this</a><a class="text" href="#trailer">Watch the trailer</a></div>
+    <p class="soon">Coming soon to your browser.</p>
+  </div>
+</header>
+
+<main id="main">
+<section id="radar" class="wrap">
+  <div class="split">
+    <h2>Banana Radar shows where the pain sits</h2>
+    <p>Leveraged positions get closed by force at certain prices. The radar estimates those prices from open interest and draws them as heat. When price touches a level, it disappears.</p>
+  </div>
+  <div class="radar"><canvas id="heat" role="img" aria-label="Interactive demo of a liquidation heatmap"></canvas><output id="read">Move across the chart to scan it</output></div>
+  <p class="cap">Demo with made-up data. Try it with your mouse or finger.</p>
+  <figure>
+    <img src="img/app-heatmaps.jpg" alt="Heatmap Overview in Monkey Trader with six liquidation heatmaps, from one day to six months" width="2000" height="1194" loading="lazy">
+    <figcaption><b>Six time ranges at once, live.</b> Type one coin and every panel follows, from one day to six months. Screenshot from the app, 19 December 2026.</figcaption>
+  </figure>
+</section>
+
+<section id="flow" class="gold">
+  <div class="wrap">
+    <div class="split">
+      <h2>Jungle Flow puts the whole market on one time axis</h2>
+      <p>Price tells you what happened. The layers under it help you see who was behind the move.</p>
+    </div>
+    <img class="shot" src="img/app-flow.jpg" alt="Monkey Trader with price chart, order book, open interest and funding under each other" width="2000" height="912" loading="lazy">
+    <dl>
+      <div><dt>Open interest</dt><dd>Are new positions opening, or old ones closing?</dd></div>
+      <div><dt>Funding</dt><dd>Which side pays to stay in the trade?</dd></div>
+      <div><dt>CVD</dt><dd>Who is more aggressive, buyers or sellers? Futures and spot apart.</dd></div>
+      <div><dt>Liquidations</dt><dd>Who was just forced out, and how big was it?</dd></div>
+    </dl>
   </div>
 </section>
-<section class="feat">
-  <div class="card"><b>Banana Radar</b><p>Liquidation heatmap and levels, estimated from open interest.</p></div>
-  <div class="card"><b>Jungle Flow</b><p>Funding, open interest, CVD and liquidations on one time axis.</p></div>
-  <div class="card"><b>AI agent</b><p>Asks your chart questions and draws SK sequences. Your own login.</p></div>
-  <div class="card"><b>Keys first</b><p>Vim keys, a leader menu and tmux-style panes.</p></div>
-</section>
-<section class="sec reveal">
-  <h2>Banana <span>Radar</span></h2>
-  <p class="sub">Move your mouse over the chart. Hot bands are estimated liquidation levels. Illustrative data, not a real market.</p>
-  <div class="radar"><canvas id="radar" aria-label="Interactive liquidation heatmap demo"></canvas><div class="read" id="read"></div><div class="hint">hover to scan &middot; the heat pulses with the music</div></div>
-</section>
-<section class="sec reveal">
-  <h2>Hear the <span>jungle</span></h2>
-  <p class="sub">The Monkey Trader theme. No autoplay, you decide.</p>
-  <div class="player">
-    <button class="play" id="play" aria-label="Play theme">&#9654;</button>
-    <canvas id="viz" aria-hidden="true"></canvas>
-    <label>Vol <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Volume"></label>
-  </div>
-  <audio id="aud" src="audio/zero-to-c.mp3" preload="none" loop></audio>
-</section>
-<section class="sec reveal">
-  <h2>ATH <span>Run</span></h2>
-  <p class="sub">A small arcade game while you wait for launch.</p>
-  <div class="game">
-    <a href="game/"><img src="img/ath-run.jpg" alt="ATH Run: a neon platform game with ladders, Bitcoin and red candles" loading="lazy" width="360" height="600"></a>
+
+<section id="agent">
+  <div class="wrap duo">
+    <div class="zoe"><img src="img/zoe.jpg" alt="Zoe, Head of Trading: a chimpanzee with a long braid, gold goggles and a black jacket" width="768" height="768" loading="lazy"></div>
     <div>
-      <p>Climb the chart to the all-time high. Stack sats, jump the red candles and grab the banana for diamond hands. Works with keys or touch.</p>
-      <a class="btn" href="game/">Play ATH Run</a>
+      <h2>Ask Zoe what your chart is doing</h2>
+      <p>Zoe is the AI agent in the Mac app. She works on the chart you have open, draws on it, and marks everything she drew. You use your own AI login.</p>
+      <div class="cmds" role="group" aria-label="Agent commands"></div>
+      <p class="answer" id="answer" aria-live="polite"></p>
     </div>
   </div>
 </section>
-<section class="sec reveal">
-  <h2>The <span>trailer</span></h2>
-  <p class="sub">Two minutes of flow.</p>
-  <div class="yt" id="yt">
-    <img src="https://i.ytimg.com/vi/h1ILLfQ7GYk/hqdefault.jpg" alt="Monkey Trader trailer" loading="lazy">
-    <button id="ytbtn" aria-label="Play trailer"><i>&#9654;</i>Watch the trailer</button>
+
+<section id="keys" class="violet">
+  <div class="wrap duo">
+    <div>
+      <h2>Your hands stay on the keyboard</h2>
+      <p>Vim keys move the chart. Space opens a menu that shows every next key. Windows split and dock like tmux panes.</p>
+      <p>This page works the same way. Press <kbd>Space</kbd>, or tap the key.</p>
+    </div>
+    <div class="board" id="board"></div>
   </div>
 </section>
-<div class="keys" id="keys"><kbd>j</kbd>/<kbd>k</kbd> scroll &middot; <kbd>space</kbd> music &middot; <kbd>g</kbd> top &middot; <kbd>?</kbd> help</div>
-<footer>
-  <div>Not financial advice. Trading carries risk. Heatmaps are estimates.</div>
-  <div>&copy; c3smonkey &middot; <a href="https://www.youtube.com/@monkeytraderapp">@monkeytraderapp</a></div>
-</footer>
-<script>
-(function(){
-var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-// scroll reveal
-var io=new IntersectionObserver(function(e){e.forEach(function(x){if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}})},{threshold:.12});
-document.querySelectorAll('.feat .card,.reveal').forEach(function(el){el.classList.add('reveal');io.observe(el)});
-// hero parallax
-var hero=document.querySelector('.hero');
-if(!reduce)addEventListener('scroll',function(){hero.style.setProperty('--py',Math.min(scrollY,600)*.15+'px')},{passive:true});
-// audio
-var aud=document.getElementById('aud'),playBtn=document.getElementById('play'),vol=document.getElementById('vol');
-var ctx,an,data,bass=0;
-function setup(){
-  if(ctx)return;
-  try{
-    ctx=new (window.AudioContext||window.webkitAudioContext)();
-    var src=ctx.createMediaElementSource(aud);an=ctx.createAnalyser();an.fftSize=256;
-    src.connect(an);an.connect(ctx.destination);data=new Uint8Array(an.frequencyBinCount);
-  }catch(e){ctx=null}
-}
-function toggle(){
-  if(aud.paused){setup();if(ctx&&ctx.state==='suspended')ctx.resume();aud.play().catch(function(){});}
-  else aud.pause();
-}
-playBtn.addEventListener('click',toggle);
-aud.addEventListener('play',function(){playBtn.innerHTML='&#10074;&#10074;'});
-aud.addEventListener('pause',function(){playBtn.innerHTML='&#9654;'});
-aud.volume=.7;vol.addEventListener('input',function(){aud.volume=+vol.value});
-// visualizer
-var viz=document.getElementById('viz'),vx=viz.getContext('2d');
-function fit(c){var r=c.getBoundingClientRect(),d=devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;return d}
-// radar
-var rc=document.getElementById('radar'),rx=rc.getContext('2d'),read=document.getElementById('read');
-var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
-var N=70,candles=[],p=100;
-for(var i=0;i<N;i++){var o=p,c=o+(rnd()-.48)*3.2,h=Math.max(o,c)+rnd()*1.6,l=Math.min(o,c)-rnd()*1.6;candles.push([o,h,l,c]);p=c}
-var lo=Math.min.apply(null,candles.map(function(k){return k[2]}))-3,hi=Math.max.apply(null,candles.map(function(k){return k[1]}))+3;
-var bands=[];for(var b=0;b<9;b++)bands.push({y:lo+rnd()*(hi-lo),w:.8+rnd()*1.6,s:.35+rnd()*.65});
-var mouse={x:-1,y:-1},W=0,H=0,D=1;
-function resize(){D=fit(rc);W=rc.width;H=rc.height;fit(viz)}
-resize();addEventListener('resize',resize);
-rc.addEventListener('mousemove',function(e){var r=rc.getBoundingClientRect();mouse.x=(e.clientX-r.left)*D;mouse.y=(e.clientY-r.top)*D});
-rc.addEventListener('mouseleave',function(){mouse.x=mouse.y=-1;read.textContent=''});
-rc.addEventListener('touchmove',function(e){var t=e.touches[0],r=rc.getBoundingClientRect();mouse.x=(t.clientX-r.left)*D;mouse.y=(t.clientY-r.top)*D},{passive:true});
-function Y(v){return H-(v-lo)/(hi-lo)*H}
-function frame(t){
-  if(an&&!aud.paused){an.getByteFrequencyData(data);var s=0;for(var i=0;i<6;i++)s+=data[i];bass=bass*.8+(s/6/255)*.2}else bass*=.95;
-  rx.clearRect(0,0,W,H);
-  var near=null,nd=1e9;
-  bands.forEach(function(b){
-    var y=Y(b.y),h=b.w/(hi-lo)*H,d=mouse.y<0?1e9:Math.abs(mouse.y-y),glow=Math.max(0,1-d/(H*.18));
-    var a=.12+b.s*.25+glow*.5+bass*.5*b.s;
-    var g=rx.createLinearGradient(0,y-h,0,y+h);
-    g.addColorStop(0,'rgba(180,79,214,0)');g.addColorStop(.5,'rgba(255,201,51,'+Math.min(a,.9)+')');g.addColorStop(1,'rgba(180,79,214,0)');
-    rx.fillStyle=g;rx.fillRect(0,y-h,W,h*2);
-    if(d<nd){nd=d;near=b}
-  });
-  var cw=W/N;
-  candles.forEach(function(k,i){
-    var up=k[3]>=k[0],col=up?'#7fd8e8':'#b44fd6',x=i*cw+cw/2;
-    rx.strokeStyle=col;rx.fillStyle=col;rx.lineWidth=Math.max(1,D);
-    rx.beginPath();rx.moveTo(x,Y(k[1]));rx.lineTo(x,Y(k[2]));rx.stroke();
-    var top=Y(Math.max(k[0],k[3])),hh=Math.max(2,Math.abs(Y(k[0])-Y(k[3])));
-    rx.fillRect(x-cw*.32,top,cw*.64,hh);
-  });
-  if(mouse.x>=0){
-    rx.strokeStyle='rgba(244,244,250,.25)';rx.setLineDash([4*D,4*D]);rx.beginPath();rx.moveTo(mouse.x,0);rx.lineTo(mouse.x,H);rx.moveTo(0,mouse.y);rx.lineTo(W,mouse.y);rx.stroke();rx.setLineDash([]);
-    if(near&&nd<H*.18)read.textContent='liq. cluster ~ '+(Math.round(near.y*10)/10)+' \u00b7 strength '+Math.round(near.s*100)+'%';else read.textContent='';
-  }
-  // viz
-  var vw=viz.width,vh=viz.height;vx.clearRect(0,0,vw,vh);
-  var bars=48,bw=vw/bars;
-  for(var j=0;j<bars;j++){
-    var v=(an&&!aud.paused)?data[Math.floor(j*data.length/bars*.8)]/255:.06+.04*Math.sin(t/500+j/3);
-    var bh=Math.max(3,v*vh);vx.fillStyle=j%2?'#7fd8e8':'#b44fd6';vx.fillRect(j*bw+bw*.15,vh-bh,bw*.7,bh);
-  }
-  if(!reduce||!aud.paused)requestAnimationFrame(frame);
-}
-requestAnimationFrame(frame);
-// youtube click-to-load
-document.getElementById('ytbtn').addEventListener('click',function(){
-  var box=document.getElementById('yt');if(!aud.paused)aud.pause();
-  box.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/h1ILLfQ7GYk?autoplay=1&rel=0" title="Monkey Trader trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
-});
-// vim keys
-var keys=document.getElementById('keys');
-// interest: ein anonymer Klick, gezählt in Google Forms; einmal je Browser
-var IN={action:'https://docs.google.com/forms/d/e/1FAIpQLSeMh-h-YcpVrfB2KpfMY4_z_z3Vb7WqQvVvj7GXDESOvECrhg/formResponse',field:'entry.56931788'};
-var inbtn=document.getElementById('inbtn'),inmsg=document.getElementById('inmsg');
-function inDone(){inbtn.disabled=true;inmsg.textContent='You are in. Welcome to the jungle.'}
-try{if(localStorage.getItem('mt_in'))inDone()}catch(e){}
-inbtn.addEventListener('click',function(){
-  var body=new URLSearchParams();body.append(IN.field,'in');
-  inbtn.disabled=true;inmsg.textContent='Sending\u2026';
-  fetch(IN.action,{method:'POST',mode:'no-cors',body:body}).then(function(){try{localStorage.setItem('mt_in','1')}catch(e){}inDone()},function(){inbtn.disabled=false;inmsg.textContent='That did not work. Please try again.'});
-});
-addEventListener('keydown',function(e){
-  if(e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
-  if(e.key==='j')scrollBy({top:200,behavior:'smooth'});
-  else if(e.key==='k')scrollBy({top:-200,behavior:'smooth'});
-  else if(e.key==='g')scrollTo({top:0,behavior:'smooth'});
-  else if(e.key===' '&&e.target===document.body){e.preventDefault();toggle()}
-  else if(e.key==='?')keys.classList.toggle('on');
-});
-})();
-</script>
+
+<section class="wrap duo phone">
+  <div>
+    <h2>It fits in your pocket too</h2>
+    <p>The web app has its own phone view: chart, watchlist, search and indicators, all within thumb reach. Hold the chart for the crosshair, pinch to zoom, and draw trend lines, fibs and long or short boxes.</p>
+    <p>Add it to your home screen and it opens like any other app.</p>
+  </div>
+  <img src="img/app-phone.jpg" alt="Monkey Trader on a phone with a bitcoin chart and liquidation levels" width="780" height="1688" loading="lazy">
+</section>
+
+<section id="interest" class="gold join">
+  <div class="wrap">
+    <h2>Want it? One click tells us.</h2>
+    <p>No email, no sign-up.</p>
+    <button class="btn dark" type="button" id="inbtn">I'm in</button>
+    <p class="msg" id="inmsg" role="status"></p>
+    <p class="note">Your click is counted anonymously with Google Forms. We ask for no personal details.</p>
+  </div>
+</section>
+
+<section id="trailer" class="wrap">
+  <h2>Two minutes of flow</h2>
+  <div class="yt" id="yt"><button id="ytbtn" type="button"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><span>Watch the trailer</span></button></div>
+  <p class="cap">Plays from YouTube once you click.</p>
+  <div class="extras">
+    <div class="player" id="music">
+      <h3>Hear the jungle</h3>
+      <p>The Monkey Trader theme, "Zero to C". The radar above pulses with the bass.</p>
+      <canvas id="viz" aria-hidden="true"></canvas>
+      <div class="row"><button class="btn" id="play" type="button">Play</button><label for="vol">Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7"></label></div>
+      <audio id="aud" src="audio/zero-to-c.mp3" preload="none" loop></audio>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="wrap faq">
+  <h2>Good to know</h2>
+  <div>
+    <details open><summary>Is the heatmap exact?</summary><p>No. Liquidation levels are estimates based on open interest.</p></details>
+    <details><summary>When does it launch?</summary><p>Soon. Follow the YouTube channel for the launch.</p></details>
+    <details><summary>What does it cost?</summary><p>Pricing is not decided yet.</p></details>
+    <details><summary>Is this financial advice?</summary><p>No. Trading carries risk.</p></details>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <img src="img/mark.png" alt="" width="56" height="56" loading="lazy">
+  <p>Not financial advice. Trading carries risk. Heatmaps are estimates.<br>&copy; 2026 c3smonkey</p>
+  <p><a href="https://www.youtube.com/@monkeytraderapp">YouTube</a> <a href="https://x.com/monkeytraderapp">X</a> <a href="https://www.instagram.com/monkeytraderapp/">Instagram</a></p>
+</div></footer>
+
+<div class="leader" id="leader" role="dialog" aria-label="Keyboard menu" hidden></div>
+<script src="site.js"></script>
 </body>
 </html>
