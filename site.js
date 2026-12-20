@@ -108,10 +108,10 @@ const lab=$('layers').firstElementChild,pile=lab.querySelector('.pile'),tags=[..
 const REST=[.86,.76,.66,.56,.46,.31,0].map(z=>(.46-z)*.2008);
 const plates=tags.map((_,i)=>{const e=new Image();e.src=`img/layer-${i+1}.webp`;e.alt='';e.decoding='async';e.className='plate';e.style.zIndex=7-i;pile.append(e);return e});
 let lpos=0,laim=0,lrun=false,LS=0,step=0,ly=0,thin=false;
-const labSize=()=>{const r=lab.getBoundingClientRect();thin=innerWidth<=860;LS=thin?Math.min(r.width*.92,r.height*.62):Math.min(r.width*.45,r.height*.6);step=(r.height*(thin?.8:.95)-LS*AR-(thin?130:120))/6;
-  const set=(k,v)=>lab.style.setProperty(k,v+'px'),lx=thin?r.width/2:r.width*.36;ly=r.height*(thin?.48:.54);set('--pw',LS);set('--ph',LS*AR);set('--lx',lx);set('--ly',ly);set('--tx',Math.min(lx+LS*.62,r.width-300));set('--lw',LS*.1)};
+const labSize=()=>{const r=lab.getBoundingClientRect();thin=innerWidth<=860;LS=thin?Math.min(r.width*.98,r.height*.66):Math.min(r.width*.58,r.height*.88);step=(r.height*(thin?.8:1)-LS*AR-(thin?130:40))/6;
+  const set=(k,v)=>lab.style.setProperty(k,v+'px'),lx=thin?r.width/2:r.width*.335;ly=r.height*(thin?.48:.5);set('--pw',LS);set('--ph',LS*AR);set('--lx',lx);set('--ly',ly);set('--tx',Math.min(lx+LS*.62,r.width-300));set('--lw',LS*.1)};
 const labDraw=p=>{const o=smooth(part(p,.06,.32)),n=part(p,.36,.93),act=p<.36?-1:n>=1?(thin?6:-1):n*7|0;
-  plates.forEach((e,i)=>{const y=REST[i]*LS*(1-o)+(i-3)*step*o,on=i===act;e.style.transform=`translate3d(${on?-LS*.06:0}px,${y}px,0)`;e.style.opacity=act<0||on?1:.22;
+  plates.forEach((e,i)=>{const y=REST[i]*LS*(1-o)+(i-3)*step*o,on=i===act;e.style.transform=`translate3d(${on?-LS*(thin?.01:.06):0}px,${y}px,0)`;e.style.opacity=act<0||on?1:.22;
     const t=tags[i];t.style.top=ly+y-14+'px';t.style.opacity=thin?+on:part(o,.8+i*.015,.9+i*.015)*(act<0||on?1:.45);t.style.visibility=t.style.opacity>0?'':'hidden';t.classList.toggle('on',on)})};
 const labAim=()=>{const s=lab.parentElement;return clamp((64-s.getBoundingClientRect().top)/Math.max(1,s.offsetHeight-lab.offsetHeight))};
 const labTick=()=>{lpos=calm||Math.abs(laim-lpos)<.0004?laim:lpos+(laim-lpos)*.16;labDraw(lpos);if(lpos!==laim)requestAnimationFrame(labTick);else lrun=false};
