@@ -54,7 +54,7 @@ const draw=p=>{const R=Math.hypot(W,H),charge=part(p,0,.14),boom=part(p,.14,.78)
   zero.style.transform=`translate3d(${px*-9}px,${py*-6}px,0) scale(${1+charge*.02+kick+smooth(part(p,.2,.8))*.35})`;zero.style.opacity=1-end;
   const go=smooth(part(p,.12,.34));words.style.opacity=1-go;words.style.transform=`translate3d(${small?0:-go*160}px,${small?go*80:0}px,0)`;words.style.visibility=go===1?'hidden':'';
   const s=smooth(part(p,.68,.88));after.style.opacity=s;after.style.transform=`scale(${.86+s*.14})`};
-const target=()=>calm?0:clamp(scrollY/Math.max(1,stage.parentElement.offsetHeight-H));
+const target=()=>clamp(scrollY/Math.max(1,stage.parentElement.offsetHeight-H));
 const tick=()=>{const step=(a,b,f)=>Math.abs(b-a)<.0005?b:a+(b-a)*f;pos=step(pos,aim,.16);px=step(px,tx,.08);py=step(py,ty,.08);draw(pos);
   if(pos!==aim||px!==tx||py!==ty)requestAnimationFrame(tick);else running=false};
 const wake=()=>{if(!running){running=true;requestAnimationFrame(tick)}};
@@ -137,8 +137,8 @@ const labSize=()=>{const r=lab.getBoundingClientRect();thin=innerWidth<=860;LS=t
 const labDraw=p=>{const o=smooth(part(p,.06,.32)),n=part(p,.36,.93),act=p<.36?-1:n>=1?(thin?6:-1):n*7|0;
   plates.forEach((e,i)=>{const y=(i-3)*(LS*.018+(step-LS*.018)*o),on=i===act;e.style.transform=`translate3d(${on?-LS*.07:0}px,${y}px,0)`;e.style.opacity=act<0||on?1:.28;
     const t=tags[i];t.style.top=ly+y-14+'px';t.style.opacity=thin?+on:part(o,.8+i*.015,.9+i*.015)*(act<0||on?1:.45);t.style.visibility=t.style.opacity>0?'':'hidden';t.classList.toggle('on',on)})};
-const labAim=()=>{const s=lab.parentElement;return calm?1:clamp((64-s.getBoundingClientRect().top)/Math.max(1,s.offsetHeight-lab.offsetHeight))};
-const labTick=()=>{lpos=Math.abs(laim-lpos)<.0004?laim:lpos+(laim-lpos)*.16;labDraw(lpos);if(lpos!==laim)requestAnimationFrame(labTick);else lrun=false};
+const labAim=()=>{const s=lab.parentElement;return clamp((64-s.getBoundingClientRect().top)/Math.max(1,s.offsetHeight-lab.offsetHeight))};
+const labTick=()=>{lpos=calm||Math.abs(laim-lpos)<.0004?laim:lpos+(laim-lpos)*.16;labDraw(lpos);if(lpos!==laim)requestAnimationFrame(labTick);else lrun=false};
 addEventListener('scroll',()=>{laim=labAim();if(laim!==lpos&&!lrun){lrun=true;requestAnimationFrame(labTick)}},{passive:true});
 const layers=()=>{labSize();lpos=laim=labAim();labDraw(lpos)};
 

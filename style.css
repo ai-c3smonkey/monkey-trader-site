@@ -101,4 +101,4 @@ footer{border-top:1px solid var(--line);padding-block:36px;color:var(--muted);fo
 @media(max-width:1040px){.maps{grid-template-columns:1fr}}
 @media(max-width:860px){.lab li{left:16px;right:16px;width:auto;top:auto!important;bottom:max(20px,4vh);text-align:center;pointer-events:none}.lab li.on{pointer-events:auto}.lab li::before{display:none}.lab li b{font-size:25px}.lab li span{font-size:17px;color:var(--ink)}}
 @media(max-width:480px){dl{gap:24px 20px}dt{font-size:21px}.brand{font-size:16px}.btn.small{padding:0 12px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero,#layers{height:auto}.lab{position:relative;top:0}.stage{position:relative;top:0}.after{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
