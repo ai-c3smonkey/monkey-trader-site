@@ -19,41 +19,71 @@
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main">
   <a class="brand" href="#top"><img src="img/mark.png" alt="" width="40" height="40">Monkey Trader</a>
-  <div class="links"><a href="#radar">Radar</a><a href="#flow">Flow</a><a href="#agent">Agent</a><a href="#keys">Keys</a><a href="#trailer">Trailer</a></div>
+  <div class="links"><a href="#heatmap">Heatmap</a><a href="#orderflow">Order flow</a><a href="#agent">AI</a><a href="#sk">SK</a><a href="#keys">Keys</a><a href="#trailer">Trailer</a></div>
   <a class="btn small" href="#interest">I want this</a>
 </nav>
 
 <header class="hero" id="top">
-  <div class="zero" data-speed=".16"><img src="img/zero.jpg" alt="Zero, the Monkey Trader: a chimpanzee with violet fur, sunglasses and a black hoodie" width="930" height="945" fetchpriority="high"></div>
-  <canvas id="strip" aria-hidden="true"></canvas>
-  <div class="words">
-    <h1>Monkey Trader</h1>
-    <p class="tag">Read the flow</p>
-    <p class="lead">A chart app for traders who read order flow: liquidation heatmaps, funding, open interest, CVD, and an AI agent that reads your chart.</p>
-    <div class="row"><a class="btn" href="#interest">I want this</a><a class="text" href="#trailer">Watch the trailer</a></div>
-    <p class="soon">Coming soon to your browser.</p>
+  <div class="stage" id="stage">
+    <!-- Seven layers, back to front: jungle, levels, fire, sparks, Zero, chart and debris, leaves -->
+    <div class="jungle" aria-hidden="true"></div>
+    <canvas id="lines" aria-hidden="true"></canvas>
+    <img class="fire" src="img/fireball.webp" alt="" width="1344" height="756">
+    <img class="sparks" src="img/sparks.webp" alt="" width="1100" height="619">
+    <img class="zero" id="zero" src="img/zero-cut.webp" alt="Zero, the Monkey Trader: a chimpanzee with violet fur, sunglasses and a black hoodie" width="1400" height="1400" fetchpriority="high">
+    <canvas id="front" aria-hidden="true"></canvas>
+    <img class="leaf l" src="img/leaf-l.webp" alt="" width="500" height="756"><img class="leaf r" src="img/leaf-r.webp" alt="" width="500" height="756">
+    <div class="words">
+      <h1>Monkey Trader</h1>
+      <p class="tag">Read the flow</p>
+      <p class="lead">A chart app for traders who read order flow: liquidation heatmaps, funding, open interest, CVD, and an AI agent that reads your chart.</p>
+      <div class="row"><a class="btn" href="#interest">I want this</a><a class="text" href="#trailer">Watch the trailer</a></div>
+      <p class="soon">Coming soon to your browser.</p>
+    </div>
+    <p class="after">See who gets liquidated.</p>
   </div>
 </header>
 
 <main id="main">
-<section id="radar" class="wrap">
-  <div class="split">
-    <h2>Banana Radar shows where the pain sits</h2>
-    <p>Leveraged positions get closed by force at certain prices. The radar estimates those prices from open interest and draws them as heat. When price touches a level, it disappears.</p>
+<section id="layers">
+  <div class="lab">
+    <h2>One chart. Seven layers.</h2>
+    <div class="pile" aria-hidden="true"></div>
+    <ol>
+      <li><a href="#sk"><b>SK system</b><span>Finds 0, A and B, draws the target box.</span></a></li>
+      <li><a href="#heatmap"><b>Price</b><span>Candles, your drawings and your indicators.</span></a></li>
+      <li><a href="#heatmap"><b>Liquidation heatmap</b><span>Where leveraged positions would be closed.</span></a></li>
+      <li><a href="#heatmap"><b>Liquidation levels</b><span>Every level as a line, longs and shorts apart.</span></a></li>
+      <li><a href="#orderflow"><b>Order flow</b><span>Open interest, CVD and funding together.</span></a></li>
+      <li><a href="#agent"><b>AI and second brain</b><span>Zoe reads the chart and your own notes.</span></a></li>
+      <li><a href="#keys"><b>Keymaps</b><span>Vim keys and a Space menu run all of it.</span></a></li>
+    </ol>
   </div>
-  <div class="radar"><canvas id="heat" role="img" aria-label="Interactive demo of a liquidation heatmap"></canvas><output id="read">Move across the chart to scan it</output></div>
-  <p class="cap">Demo with made-up data. Try it with your mouse or finger.</p>
+</section>
+
+<section id="heatmap" class="wrap">
+  <div class="split">
+    <h2>The liquidation heatmap shows where the pain sits</h2>
+    <p>Leveraged positions get closed by force at certain prices. The app estimates those prices from open interest. When price touches a level, it disappears.</p>
+  </div>
+  <div class="cmds" id="mode" role="group" aria-label="Demo view"><button type="button" aria-pressed="true">Heatmap</button><button type="button" aria-pressed="false">Liquidation levels</button></div>
+  <div class="radar"><canvas id="heat" role="img" aria-label="Interactive demo of a liquidation heatmap and liquidation levels"></canvas><output id="read">Move across the chart to scan it</output></div>
+  <p class="cap" id="modecap"></p>
+  <figure>
+    <img src="img/app-levels.jpg" alt="Liquidation Levels window in Monkey Trader with long and short levels, the size of open levels on the right and the delta below" width="2000" height="611" loading="lazy">
+    <figcaption><b>Liquidation Levels, in its own window.</b> It counts open long and short levels, shows their size on the right and the delta below. When one side is far ahead, it warns that a squeeze is possible. Screenshot from the app, 20 December 2026.</figcaption>
+  </figure>
   <figure>
     <img src="img/app-heatmaps.jpg" alt="Heatmap Overview in Monkey Trader with six liquidation heatmaps, from one day to six months" width="2000" height="1194" loading="lazy">
-    <figcaption><b>Six time ranges at once, live.</b> Type one coin and every panel follows, from one day to six months. Screenshot from the app, 19 December 2026.</figcaption>
+    <figcaption><b>Six time ranges at once.</b> Type one coin and every heatmap follows, from one day to six months. Screenshot from the app, 19 December 2026.</figcaption>
   </figure>
 </section>
 
-<section id="flow" class="gold">
+<section id="orderflow" class="gold">
   <div class="wrap">
     <div class="split">
-      <h2>Jungle Flow puts the whole market on one time axis</h2>
-      <p>Price tells you what happened. The layers under it help you see who was behind the move.</p>
+      <h2>Order flow tells you who is behind the move</h2>
+      <p>Price tells you what happened. Open interest, funding, CVD and liquidations sit right under it, on the same time axis.</p>
     </div>
     <img class="shot" src="img/app-flow.jpg" alt="Monkey Trader with price chart, order book, open interest and funding under each other" width="2000" height="912" loading="lazy">
     <dl>
@@ -71,10 +101,24 @@
     <div>
       <h2>Ask Zoe what your chart is doing</h2>
       <p>Zoe is the AI agent in the Mac app. She works on the chart you have open, draws on it, and marks everything she drew. You use your own AI login.</p>
-      <div class="cmds" role="group" aria-label="Agent commands"></div>
+      <div class="cmds" id="cmds" role="group" aria-label="Agent commands"></div>
       <p class="answer" id="answer" aria-live="polite"></p>
+      <h3>She reads your second brain</h3>
+      <p>Choose a folder with your own trading notes. Zoe looks things up there, names the note she used and shows its pictures. She can only read, and your private folder stays closed.</p>
     </div>
   </div>
+</section>
+
+<section id="sk" class="wrap duo">
+  <div>
+    <h2>Built for SK traders</h2>
+    <p>A sequence runs from 0 to A, back to B, then on to the target. Ask for <b>/sq</b> or <b>/bsq</b> and the Mac app finds it, draws it and puts the target box between 1.618 and 2.0.</p>
+    <p>It stays strict. Until a candle closes beyond A, the sequence is grey and marked inactive.</p>
+    <label class="depth" for="depth">How deep does B go?<input type="range" id="depth" min="0.3" max="0.96" step="0.01" value="0.6"></label>
+    <p class="answer" id="skmsg" aria-live="polite"></p>
+  </div>
+  <div><div class="radar sk"><canvas id="skc" role="img" aria-label="Drawing of an SK sequence with the points 0, A and B, the entry zones and the target box"></canvas></div>
+  <p class="cap">Drawing with made-up prices. An explanation, not a signal.</p></div>
 </section>
 
 <section id="keys" class="violet">
@@ -82,6 +126,14 @@
     <div>
       <h2>Your hands stay on the keyboard</h2>
       <p>Vim keys move the chart. Space opens a menu that shows every next key. Windows split and dock like tmux panes.</p>
+      <ul class="maps">
+        <li><kbd>Space v h</kbd> Liquidation heatmap</li>
+        <li><kbd>Space v l</kbd> Liquidation levels</li>
+        <li><kbd>Space v O</kbd> Open interest</li>
+        <li><kbd>Space v c</kbd> CVD futures</li>
+        <li><kbd>Space v u</kbd> Funding</li>
+        <li><kbd>Space c w</kbd> AI watches a zone</li>
+      </ul>
       <p>This page works the same way. Press <kbd>Space</kbd>, or tap the key.</p>
     </div>
     <div class="board" id="board"></div>
@@ -114,7 +166,7 @@
   <div class="extras">
     <div class="player" id="music">
       <h3>Hear the jungle</h3>
-      <p>The Monkey Trader theme, "Zero to C". The radar above pulses with the bass.</p>
+      <p>The Monkey Trader theme, "Zero to C". The heatmap above pulses with the bass.</p>
       <canvas id="viz" aria-hidden="true"></canvas>
       <div class="row"><button class="btn" id="play" type="button">Play</button><label for="vol">Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.7"></label></div>
       <audio id="aud" src="audio/zero-to-c.mp3" preload="none" loop></audio>
