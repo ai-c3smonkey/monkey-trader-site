@@ -103,39 +103,15 @@ const sk=()=>{const r=+depth.value,g=skc.getContext('2d'),q=fit(skc),w=skc.width
 depth.addEventListener('input',sk);
 
 // Exploded view: the chart comes apart into seven plates while you scroll
-const lab=$('layers').firstElementChild,pile=lab.querySelector('.pile'),tags=[...lab.querySelectorAll('li')],TW=1040,TH=660;
-const plates=tags.map((_,i)=>{const e=document.createElement('div'),c=document.createElement('canvas');e.style.zIndex=7-i;e.className='plate'+(i<2?' glass':i===6?' case':'');c.width=TW;c.height=TH;e.append(c,...[0,1].map(()=>document.createElement('i')));pile.append(e);return e});
-{const G=plates.map(e=>e.firstChild.getContext('2d')),Y=v=>TH-(v-lo)/(hi-lo)*TH,cw=TW/K.length,font=(g,s,c,w=600)=>{g.font=`${w} ${s}px "Avenir Next","Segoe UI",sans-serif`;g.fillStyle=c};
-  // 1 SK sequence
-  {const g=G[0],P=[[90,560],[360,300],[560,450],[930,90]];g.fillStyle='#f0e8dc30';g.strokeStyle='#f0e8dc';g.lineWidth=3;g.fillRect(800,50,210,90);g.strokeRect(800,50,210,90);g.fillStyle='#e2b46840';g.fillRect(480,425,210,48);
-    g.strokeStyle='#f3c878';g.lineWidth=9;g.lineJoin='round';g.beginPath();P.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.stroke();g.textAlign='center';font(g,54,'#f0e8dc',700);['0','A','B'].forEach((t,i)=>g.fillText(t,P[i][0]+(i?0:-48),P[i][1]+[10,-26,66][i]))}
-  // 2 price
-  drawCandles(G[1],K,TW,Y,2);
-  // 3 heatmap
-  {const g=G[2];g.fillStyle='#000';g.fillRect(0,0,TW,TH);for(const l of levels){g.fillStyle=`rgba(${ramp(l.q)},${.3+l.q*.6})`;const t=4+l.q*13;g.fillRect(l.i*cw,Y(l.p)-t/2,(l.e-l.i)*cw,t)}}
-  // 4 levels
-  {const g=G[3];g.fillStyle='#07070a';g.fillRect(0,0,TW,TH);for(const l of levels){if(l.q<.5)continue;g.fillStyle=SIDE[l.short][Math.min(2,(l.q-.5)/.17|0)];g.fillRect(l.i*cw,Y(l.p)-2.5,(l.e-l.i)*cw,5);g.beginPath();g.arc(l.i*cw,Y(l.p),6+(l.q-.5)*14,0,7);g.fill()}}
-  // 5 order flow: open interest, CVD, funding
-  {const g=G[4];g.fillStyle='#120d08';g.fillRect(0,0,TW,TH);const a=series(90,17,.05),b=series(90,53,-.02),pane=(k,y0,h,col)=>{const [m,n]=range(k),f=v=>y0+h-(v-m)/(n-m)*h;g.beginPath();k.forEach((x,i)=>g.lineTo(i/(k.length-1)*TW,f(x[3])));g.strokeStyle=col;g.lineWidth=6;g.stroke();g.lineTo(TW,y0+h);g.lineTo(0,y0+h);g.fillStyle=col+'35';g.fill()};
-    pane(a,60,160,UP);pane(b,285,150,DOWN);a.forEach((x,i)=>{const v=Math.sin(i/9)*45+(x[3]-x[0])*14;g.fillStyle=v>0?UP:DOWN;g.fillRect(i/90*TW+2,570-Math.max(v,0),8,Math.abs(v))});
-    ['Open interest','CVD','Funding'].forEach((t,i)=>{font(g,30,'#f0e8dc');g.fillText(t,24,[44,272,500][i])})}
-  // 6 AI chat and notes
-  {const g=G[5];g.fillStyle='#14101f';g.fillRect(0,0,TW,TH);const box=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,h,26);g.fill()};
-    box(300,50,330,90,'#e2b468');font(g,42,'#17110a');g.fillText('/orderflow',345,109);box(40,175,520,200,'#2b2340');box(40,410,400,180,'#2b2340');g.fillStyle='#b3a8d8';[[75,220,420],[75,262,370],[75,304,440],[75,455,320],[75,497,270]].forEach(([x,y,w])=>g.fillRect(x,y,w,14));
-    const N=[[830,320],[720,190],[930,170],[980,330],[900,480],[730,470],[660,330],[830,90]];g.strokeStyle='#8b76ee';g.lineWidth=4;N.slice(1).forEach(([x,y])=>{g.beginPath();g.moveTo(...N[0]);g.lineTo(x,y);g.stroke()});N.forEach(([x,y],i)=>{g.fillStyle=i?'#8b76ee':'#e2b468';g.beginPath();g.arc(x,y,i?17:34,0,7);g.fill()})}
-  // 7 keyboard
-  {const g=G[6];g.fillStyle='#1b1438';g.fillRect(0,0,TW,TH);const key=(x,y,w,t,c,f)=>{g.fillStyle='#0c0820';g.beginPath();g.roundRect(x,y+8,w,104,14);g.fill();g.fillStyle=c;g.beginPath();g.roundRect(x,y,w,102,14);g.fill();g.textAlign='center';font(g,44,f,700);g.fillText(t,x+w/2,y+66)};
-    ['qwertyuiop','asdfghjkl','zxcvbnm'].forEach((r,j)=>[...r].forEach((t,i)=>{const on='hjkl'.includes(t);key(28+j*46+i*99,60+j*130,88,t,on?'#8b76ee':'#3a2f6b',on?'#0c0820':'#d8cdf8')}));key(250,460,540,'Space','#e2b468','#17110a')}
-}
+const lab=$('layers').firstElementChild,pile=lab.querySelector('.pile'),tags=[...lab.querySelectorAll('li')],AR=921/1612;
+// Seven renderings from one camera, top part first; REST is where each part sits in the closed stack, as a share of the image width
+const REST=[.86,.76,.66,.56,.46,.31,0].map(z=>(.46-z)*.2008);
+const plates=tags.map((_,i)=>{const e=new Image();e.src=`img/layer-${i+1}.webp`;e.alt='';e.decoding='async';e.className='plate';e.style.zIndex=7-i;pile.append(e);return e});
 let lpos=0,laim=0,lrun=false,LS=0,step=0,ly=0,thin=false;
-const labSize=()=>{const r=lab.getBoundingClientRect();thin=innerWidth<=860;LS=thin?Math.min(r.width*.72,r.height*.5):Math.min(r.width*.35,r.height*.56);step=(r.height*(thin?.8:.95)-LS*.55-(thin?130:120))/6;
-  const set=(k,v)=>lab.style.setProperty(k,v+'px'),lx=thin?r.width/2:r.width*.37;ly=r.height*(thin?.48:.54);set('--pw',LS);set('--ph',LS*TH/TW);set('--lx',lx);set('--ly',ly);set('--tx',Math.min(lx+LS*.86,r.width-300));set('--lw',LS*.13);
-  // Slanted view from above as plain 2D matrices: top face, front edge, left edge
-  const A=-Math.PI/5,a=Math.cos(A),b=Math.sin(A)/2,c=-Math.sin(A),e=Math.cos(A)/2,PH=LS*TH/TW,at=(x,y)=>[a*x+c*y,b*x+e*y].join(',');
-  plates.forEach((p,i)=>{const m=i===6?1.06:1,w=LS/2*m,h=PH/2*m,t=i===6?LS*.07:LS*.016,[f,u,v]=p.children;f.style.transform=`matrix(${a*m},${b*m},${c*m},${e*m},${at(-w,-h)})`;
-    u.style.cssText=`width:${2*w}px;height:${t}px;transform:matrix(${a},${b},0,1,${at(-w,h)})`;v.style.cssText=`width:${2*h}px;height:${t}px;transform:matrix(${c},${e},0,1,${at(-w,-h)})`})};
+const labSize=()=>{const r=lab.getBoundingClientRect();thin=innerWidth<=860;LS=thin?Math.min(r.width*.92,r.height*.62):Math.min(r.width*.45,r.height*.6);step=(r.height*(thin?.8:.95)-LS*AR-(thin?130:120))/6;
+  const set=(k,v)=>lab.style.setProperty(k,v+'px'),lx=thin?r.width/2:r.width*.36;ly=r.height*(thin?.48:.54);set('--pw',LS);set('--ph',LS*AR);set('--lx',lx);set('--ly',ly);set('--tx',Math.min(lx+LS*.62,r.width-300));set('--lw',LS*.1)};
 const labDraw=p=>{const o=smooth(part(p,.06,.32)),n=part(p,.36,.93),act=p<.36?-1:n>=1?(thin?6:-1):n*7|0;
-  plates.forEach((e,i)=>{const y=(i-3)*(LS*.018+(step-LS*.018)*o),on=i===act;e.style.transform=`translate3d(${on?-LS*.07:0}px,${y}px,0)`;e.style.opacity=act<0||on?1:.28;
+  plates.forEach((e,i)=>{const y=REST[i]*LS*(1-o)+(i-3)*step*o,on=i===act;e.style.transform=`translate3d(${on?-LS*.06:0}px,${y}px,0)`;e.style.opacity=act<0||on?1:.22;
     const t=tags[i];t.style.top=ly+y-14+'px';t.style.opacity=thin?+on:part(o,.8+i*.015,.9+i*.015)*(act<0||on?1:.45);t.style.visibility=t.style.opacity>0?'':'hidden';t.classList.toggle('on',on)})};
 const labAim=()=>{const s=lab.parentElement;return clamp((64-s.getBoundingClientRect().top)/Math.max(1,s.offsetHeight-lab.offsetHeight))};
 const labTick=()=>{lpos=calm||Math.abs(laim-lpos)<.0004?laim:lpos+(laim-lpos)*.16;labDraw(lpos);if(lpos!==laim)requestAnimationFrame(labTick);else lrun=false};

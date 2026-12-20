@@ -40,11 +40,7 @@ h1{font-size:clamp(52px,8.4vw,116px);line-height:.95;text-transform:uppercase;ma
 .lab{position:sticky;top:64px;height:calc(100svh - 64px);min-height:520px;overflow:hidden;background:radial-gradient(circle at 42% 55%,#2a1d0d,#0a0907 58%)}
 .lab h2{position:absolute;z-index:2;top:clamp(20px,4vh,44px);left:0;right:0;text-align:center;padding-inline:16px}
 .pile{position:absolute;left:var(--lx);top:var(--ly);width:0;height:0}
-.plate{position:absolute;left:0;top:0;transition:opacity .3s;will-change:transform,opacity}
-.plate>*{position:absolute;left:0;top:0;transform-origin:0 0}
-.plate canvas{width:var(--pw);height:var(--ph);border:1px solid #e2b46890;background:var(--face,#0d0a07)}
-.plate i{background:var(--edge,#4a3719)}.plate i:last-child{filter:brightness(.62)}
-.glass{--face:#f0e8dc12;--edge:#e2b46850}.case{--edge:#5b4bb5}
+.plate{position:absolute;left:calc(var(--pw)/-2);top:calc(var(--ph)/-2);width:var(--pw);height:var(--ph);max-width:none;transition:opacity .3s;will-change:transform,opacity}
 .lab ol{list-style:none;margin:0;padding:0}.lab li{position:absolute;left:var(--tx);width:min(440px,calc(100vw - var(--tx) - 16px));opacity:0;transition:opacity .3s}
 .lab li::before{content:"";position:absolute;right:calc(100% + 14px);top:.8em;width:var(--lw);height:1px;background:linear-gradient(90deg,#0000,var(--gold))}
 .lab li a{display:block;color:var(--ink);text-decoration:none}.lab li b{font:700 21px/1.25 var(--display)}.lab li span{display:block;color:var(--muted);font-size:15px;line-height:1.4}
